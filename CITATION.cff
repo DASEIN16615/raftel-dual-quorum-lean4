@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "Mechanized Verification of Dual-Quorum Safety, Resilience Tightness, and Enclave-Lock Necessity for Partial-TEE BFT Consensus"
+message: "If you use this Lean 4 formalization, verifier, or manuscript, please cite it as below."
+type: software
+authors:
+  - family-names: Liu
+    given-names: Chengyuan
+    affiliation: "Capital Normal University, Beijing, China"
+    email: "1251001017@cnu.edu.cn"
+date-released: 2026-12-06
+license: MIT
+keywords:
+  - byzantine fault tolerance
+  - trusted execution environment
+  - dual-quorum consensus
+  - lean 4
+  - formal verification

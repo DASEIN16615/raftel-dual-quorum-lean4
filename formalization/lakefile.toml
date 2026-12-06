@@ -1,0 +1,7 @@
+name = "raftel_formal"
+version = "0.1.0"
+defaultTargets = ["Raftel"]
+
+[[lean_lib]]
+name = "Raftel"
+moreLeanArgs = ["-DwarningAsError=true"]

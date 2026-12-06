@@ -1,0 +1,238 @@
+{
+  "check_1_dual_quorum_exhaustive": {
+    "max_n": 30,
+    "valid_tuples_checked": 3755,
+    "tee_quorum_formable_tuples": 3095,
+    "tee_dominated_regime_tuples": 290,
+    "sparse_tee_acceleration_tuples": 495,
+    "status": "PASS"
+  },
+  "check_2_tightness_partitions": {
+    "max_n": 30,
+    "violated_tuples_with_explicit_split_brain_partition": 6658,
+    "sample_boundary_witnesses": [
+      {
+        "n": 4,
+        "m": 4,
+        "f": 2,
+        "S1": [
+          0,
+          1
+        ],
+        "S2": [
+          2,
+          3
+        ],
+        "S3_non_tee_equivocators": []
+      },
+      {
+        "n": 6,
+        "m": 0,
+        "f": 2,
+        "S1": [
+          0,
+          4
+        ],
+        "S2": [
+          1,
+          5
+        ],
+        "S3_non_tee_equivocators": [
+          2,
+          3
+        ]
+      },
+      {
+        "n": 6,
+        "m": 1,
+        "f": 2,
+        "S1": [
+          1,
+          4
+        ],
+        "S2": [
+          0,
+          5
+        ],
+        "S3_non_tee_equivocators": [
+          2,
+          3
+        ]
+      },
+      {
+        "n": 6,
+        "m": 2,
+        "f": 2,
+        "S1": [
+          0,
+          4
+        ],
+        "S2": [
+          1,
+          5
+        ],
+        "S3_non_tee_equivocators": [
+          2,
+          3
+        ]
+      }
+    ],
+    "status": "PASS"
+  },
+  "check_3_and_4_state_machine_and_neg_controls": {
+    "exhaustive_regime_model_checks": [
+      {
+        "regime": "TEE-dominated boundary (n=9, m=7, f=3)",
+        "Q_T": 4,
+        "Q_M": 6,
+        "num_tee_quorums": 35,
+        "num_mixed_quorums": 84,
+        "byz_configs_x_quorum_pairs_verified": 1189524,
+        "all_pairs_have_non_equivocating_intersection": true
+      },
+      {
+        "regime": "Sparse-TEE acceleration (n=4, m=2, f=1)",
+        "Q_T": 2,
+        "Q_M": 3,
+        "num_tee_quorums": 1,
+        "num_mixed_quorums": 4,
+        "byz_configs_x_quorum_pairs_verified": 100,
+        "all_pairs_have_non_equivocating_intersection": true
+      },
+      {
+        "regime": "Full-TEE minimal (n=3, m=3, f=1)",
+        "Q_T": 2,
+        "Q_M": 2,
+        "num_tee_quorums": 3,
+        "num_mixed_quorums": 3,
+        "byz_configs_x_quorum_pairs_verified": 108,
+        "all_pairs_have_non_equivocating_intersection": true
+      }
+    ],
+    "neg_control_1_drop_f_plus_1_in_QT": {
+      "params": {
+        "n": 10,
+        "m": 4,
+        "f": 3,
+        "Q_T_broken": 3,
+        "Q_M": 7
+      },
+      "T_quorum": [
+        0,
+        1,
+        2
+      ],
+      "M_quorum": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "intersection": [],
+      "attack_succeeded_split_brain_with_0_byzantine": true
+    },
+    "neg_control_2_threshold_violation_split_brain": {
+      "params": {
+        "n": 6,
+        "m": 4,
+        "f": 2,
+        "Q_M": 4
+      },
+      "byzantine_non_tee": [
+        4,
+        5
+      ],
+      "M_left_block_A": [
+        0,
+        1,
+        4,
+        5
+      ],
+      "M_right_block_B": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "intersection_non_equivocating": [],
+      "attack_succeeded_conflicting_QCs_same_view": true
+    },
+    "neg_control_3_disable_checker_plus_enclave_lock": {
+      "params": {
+        "n": 6,
+        "m": 5,
+        "f": 2,
+        "Q_M": 4
+      },
+      "byzantine": [
+        4,
+        5
+      ],
+      "M1_view1_commits_B1": [
+        0,
+        1,
+        4,
+        5
+      ],
+      "M2_view2_conflicting_B2": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "honest_in_intersection": [],
+      "byzantine_tee_sole_guardian": [
+        4
+      ],
+      "insight": "In TEE-dominated regime (n<=3f, m>=2f+1), Mixed/Mixed intersection may contain ZERO honest replicas and rely SOLELY on a Byzantine TEE replica's Checker+ enclave lock!",
+      "attack_succeeded_when_enclave_lock_disabled": true
+    },
+    "neg_control_4_fast_path_under_non_tee_leader": {
+      "params": {
+        "n": 4,
+        "m": 2,
+        "f": 1,
+        "Q_T": 2,
+        "Q_M": 3
+      },
+      "broken_2phase_simulation": {
+        "enforce_4phase_for_non_tee": false,
+        "v1_prep_voters": [
+          0,
+          1
+        ],
+        "v2_prep_voters": [
+          1,
+          2,
+          3
+        ],
+        "v2_mixed_qc_formed": true,
+        "honest_committed_blocks": [
+          "B1",
+          "B2"
+        ],
+        "safety_violation_fork": true
+      },
+      "fixed_4phase_simulation": {
+        "enforce_4phase_for_non_tee": true,
+        "v1_prep_voters": [
+          0,
+          1
+        ],
+        "v2_prep_voters": [
+          2,
+          3
+        ],
+        "v2_mixed_qc_formed": false,
+        "honest_committed_blocks": [
+          "B1"
+        ],
+        "safety_violation_fork": false
+      },
+      "attack_succeeded_in_broken_and_blocked_in_fixed": true
+    }
+  }
+}

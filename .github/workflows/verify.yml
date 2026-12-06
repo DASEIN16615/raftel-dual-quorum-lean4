@@ -1,0 +1,79 @@
+name: Formal Verification & Reproducibility Audit
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify committed checksums
+        run: sha256sum -c SHA256SUMS
+
+      - name: Run Python verification & negative controls
+        working-directory: experiments
+        run: python3 verify.py --no-write
+
+      - name: Install elan & Lean v4.14.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat formalization/lean-toolchain)"
+
+      - name: Static forbidden-token scan
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re, sys
+          pat = re.compile(r"\b(sorry|admit|axiom|native_decide|unsafe|partial|set_option|implemented_by|extern|opaque)\b")
+          files = list(pathlib.Path("formalization/Raftel").glob("*.lean")) + [pathlib.Path("formalization/Raftel.lean"), pathlib.Path("formalization/Audit.lean")]
+          for fp in files:
+              txt = re.sub(r"/-.*?-/", "", fp.read_text(encoding="utf-8"), flags=re.DOTALL)
+              txt = re.sub(r"--.*", "", txt)
+              m = pat.search(txt)
+              assert not m, f"Forbidden token {m.group(0)!r} in {fp}"
+          print(f"PASS: Scanned {len(files)} Lean files with zero forbidden constructs.")
+          PY
+
+      - name: Build Lean 4 library (warningAsError)
+        working-directory: formalization
+        run: lake build
+
+      - name: Run Audit.lean with strict 13-theorem standard-axiom check
+        working-directory: formalization
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true Audit.lean | tee audit_ci.log
+          python3 - <<'PY'
+          import re
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = [
+              "Raftel.mixed_mixed_intersection",
+              "Raftel.tee_mixed_intersection",
+              "Raftel.tee_tee_intersection",
+              "Raftel.dual_quorum_intersection",
+              "Raftel.honest_mixed_quorum_liveness",
+              "Raftel.qt_sharpness_counterexample",
+              "Raftel.enclave_lock_necessity_witness",
+              "Raftel.resilience_tightness_partition",
+              "Raftel.tightness_zero_non_equiv_intersection",
+              "Raftel.Execution.prepared_block_uniqueness",
+              "Raftel.Execution.safe_extension_across_views",
+              "Raftel.Execution.raftel_safety",
+              "Raftel.Execution.execution_non_vacuous",
+          ]
+          text = open("audit_ci.log", encoding="utf-8").read()
+          for thm in expected:
+              m = re.search(rf"'{re.escape(thm)}'\s+(depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", text)
+              assert m, f"Missing axiom line for {thm}"
+              if m.group(2):
+                  used = {t.strip() for t in m.group(2).split(",") if t.strip()}
+                  bad = used - allowed
+                  assert not bad, f"Disallowed axioms {bad} for {thm}"
+          print(f"PASS: All {len(expected)} named theorems depend ONLY on standard Lean axioms.")
+          PY

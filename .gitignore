@@ -1,0 +1,26 @@
+# Lean 4 build caches
+.lake/
+formalization/.lake/
+formalization/lake-manifest.json.tmp
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+
+# LaTeX build intermediates
+*.aux
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+paper/*.aux
+paper/*.log
+paper/*.out
+
+# Temporary CI logs
+audit_output.log
+formalization/audit_output.log
+audit_ci.log
+formalization/audit_ci.log
