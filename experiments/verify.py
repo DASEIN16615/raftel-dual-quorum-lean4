@@ -395,7 +395,7 @@ def main() -> int:
         verif_dir = (here.parent / "verification") if here.name == "experiments" else here
         verif_dir.mkdir(parents=True, exist_ok=True)
         out_path = verif_dir / "verify_report.json"
-        with open(out_path, "w", encoding="utf-8") as f:
+        with open(out_path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(report, f, indent=2, ensure_ascii=False)
     return 0
 
